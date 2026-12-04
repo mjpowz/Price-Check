@@ -18,9 +18,6 @@ const ZIP_CODE = '48083';
 
   try {
     await page.goto(PRODUCT_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-
-    throw new Error('Test error notification');
-    
     await page.waitForTimeout(4000); // Allow client-side store hydration
 
     // 1. Check current store name (targets the visible header element)
