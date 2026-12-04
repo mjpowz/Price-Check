@@ -42,15 +42,19 @@ const ZIP_CODE = '48083';
       const searchBtn = page.locator('#pickupstore_location_search_button:visible').first();
       await searchBtn.click();
 
-      // 6. Wait for the visible Troy result button and click it
-      const selectTroyBtn = page.locator('#inStock_at_store_facet > button:visible').first();
-      await selectTroyBtn.waitFor({ state: 'visible', timeout: 10000 });
+      // 6. Wait specifically for the Troy store button to appear in the search results
+      const selectTroyBtn = page.locator('#inStock_at_store_facet > button:visible', { hasText: /Troy/i }).first();
+      await selectTroyBtn.waitFor({ state: 'visible', timeout: 15000 });
       await selectTroyBtn.click();
 
       // Wait for page/pricing to reload for Troy
       await page.waitForTimeout(4000);
       const updatedStore = await storeNameLocator.innerText().catch(() => '');
       console.log(`Updated store detected: "${updatedStore.trim()}"`);
+
+      if (!updatedStore.toLowerCase().includes(TARGET_STORE.toLowerCase())) {
+        throw new Error(`Failed to switch store to ${TARGET_STORE}. Still showing: "${updatedStore.trim()}"`);
+      }
     } else {
       console.log(`${TARGET_STORE} store is already active. Skipping store selection.`);
     }
