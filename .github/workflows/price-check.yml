@@ -1,0 +1,29 @@
+name: Store Price Monitor
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Runs at the top of every hour (UTC)
+  workflow_dispatch:     # Lets you trigger a manual test run anytime
+
+jobs:
+  check-price:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install
+      - run: npx playwright install chromium
+      - name: Run price check
+        env:
+          PRODUCT_URL: ${{ secrets.PRODUCT_URL }}
+          APPS_SCRIPT_WEBHOOK_URL: ${{ secrets.APPS_SCRIPT_WEBHOOK_URL }}
+        run: node check-price.js
+
+      - name: Upload failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: error-screenshot
+          path: error-screenshot.png
