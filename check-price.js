@@ -4,7 +4,7 @@ chromium.use(stealth);
 
 const PRODUCT_URL = process.env.PRODUCT_URL;
 const WEBHOOK_URL = process.env.APPS_SCRIPT_WEBHOOK_URL;
-const TARGET_PRICE = 299.99;
+const TARGET_PRICE = 299.99; // Change back to 249.99 after testing your email alert
 const TARGET_STORE = 'Troy';
 const ZIP_CODE = '48083';
 
@@ -88,7 +88,7 @@ const ZIP_CODE = '48083';
 
     console.log(`Title: ${title.trim()} | Raw Price: "${rawPrice.trim()}" | Parsed: $${numericPrice}`);
 
-    // Trigger Google Apps Script email if price is below $249.99
+    // Trigger Google Apps Script email if price is below TARGET_PRICE
     if (!isNaN(numericPrice) && numericPrice < TARGET_PRICE) {
       console.log(`Price ($${numericPrice}) is below $${TARGET_PRICE}. Sending webhook...`);
       const res = await fetch(WEBHOOK_URL, {
@@ -98,6 +98,7 @@ const ZIP_CODE = '48083';
           title: title.trim(),
           store: TARGET_STORE,
           price: numericPrice,
+          targetPrice: TARGET_PRICE,
           inStock: true,
           url: PRODUCT_URL
         })
