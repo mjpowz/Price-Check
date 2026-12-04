@@ -36,16 +36,23 @@ const ZIP_CODE = '48083';
       // 4. Fill the visible ZIP Input Box
       const zipInput = page.locator('#locationForSearch:visible').first();
       await zipInput.waitFor({ state: 'visible', timeout: 10000 });
+      await zipInput.click();
       await zipInput.fill(ZIP_CODE);
+      await page.waitForTimeout(500);
 
       // 5. Click the visible Search (Magnifying Glass) Button
       const searchBtn = page.locator('#pickupstore_location_search_button:visible').first();
       await searchBtn.click();
+      await page.waitForTimeout(2000);
 
-      // 6. Wait specifically for the Troy store button to appear in the search results
-      const selectTroyBtn = page.locator('#inStock_at_store_facet > button:visible', { hasText: /Troy/i }).first();
-      await selectTroyBtn.waitFor({ state: 'visible', timeout: 15000 });
-      await selectTroyBtn.click();
+      // 6. Find the store container that contains "Troy" and click its button
+      const troyStoreRow = page.locator('div, li').filter({
+        hasText: /Troy,\s*MI|Big Beaver/i,
+        has: page.locator('#inStock_at_store_facet > button:visible')
+      }).last();
+
+      await troyStoreRow.waitFor({ state: 'visible', timeout: 15000 });
+      await troyStoreRow.locator('#inStock_at_store_facet > button:visible').first().click();
 
       // Wait for page/pricing to reload for Troy
       await page.waitForTimeout(4000);
