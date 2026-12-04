@@ -29,12 +29,26 @@ const ZIP_CODE = '48083';
     if (!currentStoreText.toLowerCase().includes(TARGET_STORE.toLowerCase())) {
       console.log(`Switching store to ${TARGET_STORE}...`);
 
-      // 3. Click Open Store Button
-      const openStoreBtn = page.locator('.header-store-locator-info.smw-current-location > button:visible').first();
-      await openStoreBtn.click();
+      // Check if the store-finder popup auto-opened on load (common when defaulting to Midvale, UT)
+      const zipInput = page.locator('#locationForSearch:visible').first();
+      const isPopupAlreadyOpen = await zipInput.isVisible().catch(() => false);
+
+      if (!isPopupAlreadyOpen) {
+        // Dismiss any promo/cookie overlay if blocking, then click Open Store Button
+        const overlay = page.locator('#cboxOverlay:visible');
+        if (await overlay.isVisible().catch(() => false)) {
+          console.log('Closing auto-opened overlay...');
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(1000);
+        }
+
+        const openStoreBtn = page.locator('.header-store-locator-info.smw-current-location > button:visible').first();
+        await openStoreBtn.click();
+      } else {
+        console.log('Store selector popup was already open on page load.');
+      }
 
       // 4. Fill the visible ZIP Input Box
-      const zipInput = page.locator('#locationForSearch:visible').first();
       await zipInput.waitFor({ state: 'visible', timeout: 10000 });
       await zipInput.click();
       await zipInput.fill(ZIP_CODE);
@@ -43,16 +57,15 @@ const ZIP_CODE = '48083';
       // 5. Click the visible Search (Magnifying Glass) Button
       const searchBtn = page.locator('#pickupstore_location_search_button:visible').first();
       await searchBtn.click();
-      await page.waitForTimeout(2000);
 
-      // 6. Find the store container that contains "Troy" and click its button
-      const troyStoreRow = page.locator('div, li').filter({
-        hasText: /Troy,\s*MI|Big Beaver/i,
-        has: page.locator('#inStock_at_store_facet > button:visible')
-      }).last();
+      // 6. Wait for "Troy, MI" to appear in the store results, then click its button
+      const troyRow = page.locator('li:visible, div:visible')
+        .filter({ hasText: /Troy,\s*MI/i })
+        .filter({ has: page.locator('button:visible') })
+        .last();
 
-      await troyStoreRow.waitFor({ state: 'visible', timeout: 15000 });
-      await troyStoreRow.locator('#inStock_at_store_facet > button:visible').first().click();
+      await troyRow.waitFor({ state: 'visible', timeout: 15000 });
+      await troyRow.locator('button:visible').first().click();
 
       // Wait for page/pricing to reload for Troy
       await page.waitForTimeout(4000);
