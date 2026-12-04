@@ -33,16 +33,17 @@ const ZIP_CODE = '48083';
       const openStoreBtn = page.locator('.header-store-locator-info.smw-current-location > button:visible').first();
       await openStoreBtn.click();
 
-      // 4. Fill ZIP Input Box
-      const zipInput = page.locator('#locationForSearch');
+      // 4. Fill the visible ZIP Input Box
+      const zipInput = page.locator('#locationForSearch:visible').first();
       await zipInput.waitFor({ state: 'visible', timeout: 10000 });
       await zipInput.fill(ZIP_CODE);
 
-      // 5. Click Search (Magnifying Glass) Button
-      await page.locator('#pickupstore_location_search_button').click();
+      // 5. Click the visible Search (Magnifying Glass) Button
+      const searchBtn = page.locator('#pickupstore_location_search_button:visible').first();
+      await searchBtn.click();
 
-      // 6. Wait for Troy result button and click it
-      const selectTroyBtn = page.locator('#inStock_at_store_facet > button').first();
+      // 6. Wait for the visible Troy result button and click it
+      const selectTroyBtn = page.locator('#inStock_at_store_facet > button:visible').first();
       await selectTroyBtn.waitFor({ state: 'visible', timeout: 10000 });
       await selectTroyBtn.click();
 
@@ -83,7 +84,6 @@ const ZIP_CODE = '48083';
     }
 
   } catch (err) {
-    // Save a screenshot on failure so you can download it from GitHub Artifacts if needed
     await page.screenshot({ path: 'error-screenshot.png', fullPage: true }).catch(() => {});
     console.error('Scrape failed:', err);
     process.exit(1);
