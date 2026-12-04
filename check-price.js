@@ -4,7 +4,7 @@ chromium.use(stealth);
 
 const PRODUCT_URL = process.env.PRODUCT_URL;
 const WEBHOOK_URL = process.env.APPS_SCRIPT_WEBHOOK_URL;
-const TARGET_PRICE = 299.99;
+const TARGET_PRICE = 249.99;
 const TARGET_STORE = 'Troy';
 const ZIP_CODE = '48083';
 
